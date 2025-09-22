@@ -119,6 +119,20 @@ describe("ListMap", () => {
         expect(map.last()).toBe(undefined);
     });
 
+    it('should get an entry at a specific index', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const [key, value] = map.at(1)!;
+        expect(key).toBe(2);
+        expect(value).toBe('test2');
+    });
+
+    it('should get an entry at a negative index', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const [key, value] = map.at(-1)!;
+        expect(key).toBe(3);
+        expect(value).toBe('test3');
+    })
+
     it('should pop from the map', () => {
         const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
         const [key, value] = map.pop()!;

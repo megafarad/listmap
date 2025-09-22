@@ -132,6 +132,22 @@ export class ListMap<K, V> implements Iterable<[K, V]> {
         } else return undefined;
     }
 
+    public at(index: number): [K, V] | undefined {
+        if (index < 0) {
+            index = this.size() + index;
+        }
+        if (index < 0 || index >= this.size()) {
+            return undefined;
+        }
+        let currentNode = this.head !== undefined ? this.nodes.get(this.head) : undefined;
+        for (let i = 0; i < index; i++) {
+            currentNode = currentNode?.next !== undefined ? this.nodes.get(currentNode.next) : undefined;
+        }
+        if (currentNode) {
+            return [currentNode.key, currentNode.value];
+        } else return undefined;
+    }
+
     public pop(): [K, V] | undefined {
         const tailNode = this.tail !== undefined ? this.nodes.get(this.tail) : undefined;
         if (tailNode) {
