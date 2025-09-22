@@ -1,6 +1,6 @@
 {
   "name": "@sirhc77/listmap",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "An ordered map",
   "type": "module",
   "main": "dist/index.js",

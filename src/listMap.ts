@@ -194,6 +194,62 @@ export class ListMap<K, V> implements Iterable<[K, V]> {
         } else return false;
     }
 
+    public insertBefore(targetKey: K, key: K, value: V) {
+        const targetNode = this.nodes.get(targetKey);
+        if (targetNode) {
+            const prevNode = targetNode.prev !== undefined ? this.nodes.get(targetNode.prev)
+                : undefined;
+            const newNode: ListMapNode<K, V> = {
+                key,
+                value,
+                prev: prevNode?.key,
+                next: targetNode.key
+            }
+            this.nodes.set(key, newNode);
+            if (prevNode) {
+                prevNode.next = key;
+                this.nodes.set(prevNode.key, prevNode);
+            }
+            targetNode.prev = newNode.key;
+            this.nodes.set(targetNode.key, targetNode);
+            if (newNode.prev === undefined) {
+                this.head = key;
+            }
+            if (newNode.next === undefined) {
+                this.tail = key;
+            }
+            return true;
+        } else return false;
+    }
+
+    public insertAfter(targetKey: K, key: K, value: V) {
+        const targetNode = this.nodes.get(targetKey);
+        if (targetNode) {
+            const nextNode = targetNode.next !== undefined ? this.nodes.get(targetNode.next)
+                : undefined;
+            const newNode: ListMapNode<K, V> = {
+                key,
+                value,
+                prev: targetNode.key,
+                next: nextNode?.key
+            }
+            this.nodes.set(key, newNode);
+            if (nextNode) {
+                nextNode.prev = key;
+                this.nodes.set(nextNode.key, nextNode);
+            }
+            targetNode.next = newNode.key;
+            this.nodes.set(targetNode.key, targetNode);
+            if (newNode.prev === undefined) {
+                this.head = key;
+            }
+            if (newNode.next === undefined) {
+                this.tail = key;
+            }
+            return true;
+        } else return false;
+    }
+
     * entries(): IterableIterator<[K, V]> {
         let currentNode = this.head !== undefined ? this.nodes.get(this.head) : undefined;
         while (currentNode) {

@@ -169,6 +169,50 @@ describe("ListMap", () => {
         expect(array[2]).toStrictEqual([3, 'test3']);
     });
 
+    it('should insert an entry before another entry', () => {
+        const map = new ListMap([[1, 'test'], [3, 'test3'], [4, 'test4']]);
+        map.insertBefore(3, 2, 'test2');
+        const array = map.toArray();
+        expect(array.length).toBe(4);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+        expect(array[3]).toStrictEqual([4, 'test4']);
+    });
+
+    it('should insert before the head', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        map.insertBefore(1, 0, 'test0');
+        const array = map.toArray();
+        expect(array.length).toBe(4);
+        expect(array[0]).toStrictEqual([0, 'test0']);
+        expect(array[1]).toStrictEqual([1, 'test']);
+        expect(array[2]).toStrictEqual([2, 'test2']);
+        expect(array[3]).toStrictEqual([3, 'test3']);
+    });
+
+    it('should insert after another entry', () => {
+        const map = new ListMap([[1, 'test'], [3, 'test3'], [4, 'test4']]);
+        map.insertAfter(1, 2, 'test2');
+        const array = map.toArray();
+        expect(array.length).toBe(4);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+        expect(array[3]).toStrictEqual([4, 'test4']);
+    });
+
+    it('should insert after the tail', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        map.insertAfter(3, 4, 'test4');
+        const array = map.toArray();
+        expect(array.length).toBe(4);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+        expect(array[3]).toStrictEqual([4, 'test4']);
+    });
+
     it('should get the keys from the map', () => {
         const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
         const array = [];
