@@ -16,7 +16,7 @@ npm install @sirhc77/listmap
 
 ## Quick start
 
-```textmate
+```typescript
 import { ListMap } from 'listmap';
 
 const lm = new ListMap<number, string>([
@@ -43,7 +43,7 @@ for (const [k, v] of lm) {
 
 CommonJS usage:
 
-```textmate
+```typescript
 const { ListMap } = require('listmap');
 ```
 
@@ -127,7 +127,7 @@ All methods are chainable when appropriate.
 
 Full type inference:
 
-```textmate
+```typescript
 const m = new ListMap<string, number>();
 m.set('a', 1); // OK
 // m.set(123, 'x'); // Type error
@@ -136,8 +136,8 @@ m.set('a', 1); // OK
 
 ## JSON helpers
 
-```textmate
-const lm = new ListMap([
+```typescript
+const lm = new ListMap<string, any>([
   ['id', 1],
   ['name', 'Alice'],
 ]);

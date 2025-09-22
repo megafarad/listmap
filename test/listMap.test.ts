@@ -173,7 +173,7 @@ describe("ListMap", () => {
         expect(array).toEqual(['test', 'test2', 'test3']);
     });
 
-    it('should process forEach', () => {
+    it('should process forEach with thisArg', () => {
         const map = new ListMap([[1, 10], [2, 20], [3, 30]]);
         const ctx = {sum: 0};
         map.forEach(function (v) {
@@ -182,9 +182,18 @@ describe("ListMap", () => {
         expect(ctx.sum).toBe(60);
     });
 
+    it('should process forEach without thisArg', () => {
+        const map = new ListMap([[1, 10], [2, 20], [3, 30]]);
+        let sum = 0;
+        map.forEach(function (v) {
+            sum += v;
+        });
+        expect(sum).toBe(60);
+    });
+
     it('should serialize to JSON nicely', () => {
         const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
-        const json = map.toJSON()
+        const json = map.toJSON();
         expect(json).toStrictEqual([
             {
                 key: 1,
@@ -199,5 +208,5 @@ describe("ListMap", () => {
                 value: 'test3',
             }
         ]);
-    })
+    });
 })
