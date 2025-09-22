@@ -1,5 +1,5 @@
 {
-  "name": "listmap",
+  "name": "@sirhc77/listmap",
   "version": "1.0.0",
   "description": "An ordered map",
   "type": "module",
