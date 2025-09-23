@@ -213,6 +213,79 @@ describe("ListMap", () => {
         expect(array[3]).toStrictEqual([4, 'test4']);
     });
 
+    it('should swap adjacent entries, where a is before b', () => {
+        const map = new ListMap([[1, 'test'], [3, 'test3'], [2, 'test2'], [4, 'test4']]);
+        map.swap(3, 2);
+        const array = map.toArray();
+        expect(array.length).toBe(4);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+        expect(array[3]).toStrictEqual([4, 'test4']);
+    });
+
+    it('should swap adjacent entries, where a is after b', () => {
+        const map = new ListMap([[1, 'test'], [3, 'test3'], [2, 'test2'], [4, 'test4']]);
+        map.swap(2, 3);
+        const array = map.toArray();
+        expect(array.length).toBe(4);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+        expect(array[3]).toStrictEqual([4, 'test4']);
+    });
+
+    it('should swap non-adjacent entries where a is before b', () => {
+        const map = new ListMap([[1, 'test'], [3, 'test3'], [4, 'test4'], [2, 'test2'], [5, 'test5']]);
+        map.swap(3, 2);
+        map.swap(3, 4);
+        const array = map.toArray();
+        expect(array.length).toBe(5);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+        expect(array[3]).toStrictEqual([4, 'test4']);
+        expect(array[4]).toStrictEqual([5, 'test5']);
+    });
+
+    it('should swap non-adjacent entries where b is before a', () => {
+        const map = new ListMap([[1, 'test'], [3, 'test3'], [4, 'test4'], [2, 'test2'], [5, 'test5']]);
+        map.swap(2, 3);
+        map.swap(4, 3);
+        const array = map.toArray();
+        expect(array.length).toBe(5);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+        expect(array[3]).toStrictEqual([4, 'test4']);
+        expect(array[4]).toStrictEqual([5, 'test5']);
+    });
+
+    it('should swap non-adjacent entries when one of them is the head', () => {
+        const map = new ListMap([[3, 'test3'], [2, 'test2'], [1, 'test'], [4, 'test4'], [5, 'test5']]);
+        map.swap(3, 1);
+        const array = map.toArray();
+        expect(array.length).toBe(5);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+        expect(array[3]).toStrictEqual([4, 'test4']);
+        expect(array[4]).toStrictEqual([5, 'test5']);
+    });
+
+    it('should swap non-adjacent entries when one of them is the tail', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [5, 'test5'], [4, 'test4'], [3, 'test3']]);
+        map.swap(3, 5);
+        const array = map.toArray();
+        expect(array.length).toBe(5);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+        expect(array[3]).toStrictEqual([4, 'test4']);
+        expect(array[4]).toStrictEqual([5, 'test5']);
+    });
+
+
     it('should get the keys from the map', () => {
         const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
         const array = [];

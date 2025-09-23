@@ -250,6 +250,98 @@ export class ListMap<K, V> implements Iterable<[K, V]> {
         } else return false;
     }
 
+    public swap(a: K, b: K) {
+        if (a === b) {
+            return true;
+        } else {
+            const nodeA = this.nodes.get(a);
+            const nodeB = this.nodes.get(b);
+            if (nodeA && nodeB) {
+
+                const prevA = nodeA.prev !== undefined ? this.nodes.get(nodeA.prev) : undefined;
+                const nextA = nodeA.next !== undefined ? this.nodes.get(nodeA.next) : undefined;
+                const prevB = nodeB.prev !== undefined ? this.nodes.get(nodeB.prev) : undefined;
+                const nextB = nodeB.next !== undefined ? this.nodes.get(nodeB.next) : undefined;
+
+                if (nodeA.next === nodeB.key && nodeB.prev === nodeA.key) {
+                    if (prevA) {
+                        prevA.next = nodeB.key;
+                        this.nodes.set(prevA.key, prevA);
+                    } else {
+                        this.head = nodeB.key;
+                    }
+                    nodeB.prev = prevA?.key;
+                    nodeB.next = nodeA.key;
+                    nodeA.prev = nodeB.key;
+                    nodeA.next = nextB?.key;
+                    this.nodes.set(nodeB.key, nodeB);
+                    this.nodes.set(nodeA.key, nodeA);
+                    if (nextB) {
+                        nextB.prev = nodeA.key;
+                        this.nodes.set(nextB.key, nextB);
+                    } else {
+                        this.tail = nodeA.key;
+                    }
+                } else if (nodeA.prev === nodeB.key && nodeB.next === nodeA.key) {
+                    if (prevB) {
+                        prevB.next = nodeA.key;
+                        this.nodes.set(prevB.key, prevB);
+                    } else {
+                        this.head = nodeA.key;
+                    }
+                    nodeA.prev = prevB?.key;
+                    nodeA.next = nodeB.key;
+                    nodeB.prev = nodeA.key;
+                    nodeB.next = nextA?.key;
+                    this.nodes.set(nodeA.key, nodeA);
+                    this.nodes.set(nodeB.key, nodeB);
+                    if (nextA) {
+                        nextA.prev = nodeB.key;
+                        this.nodes.set(nextA.key, nextA);
+                    } else {
+                        this.tail = nodeB.key;
+                    }
+                } else {
+                    if (prevA) {
+                        prevA.next = nodeB.key;
+                        this.nodes.set(prevA.key, prevA);
+                    }
+                    if (nextA) {
+                        nextA.prev = nodeB.key;
+                        this.nodes.set(nextA.key, nextA);
+                    }
+                    if (prevB) {
+                        prevB.next = nodeA.key;
+                        this.nodes.set(prevB.key, prevB);
+                    }
+                    if (nextB) {
+                        nextB.prev = nodeA.key;
+                        this.nodes.set(nextB.key, nextB);
+                    }
+                    nodeA.prev = prevB?.key;
+                    nodeA.next = nextB?.key;
+                    nodeB.prev = prevA?.key;
+                    nodeB.next = nextA?.key;
+                    this.nodes.set(nodeA.key, nodeA);
+                    this.nodes.set(nodeB.key, nodeB);
+                    if (nodeA.prev === undefined) {
+                        this.head = nodeA.key;
+                    }
+                    if (nodeA.next === undefined) {
+                        this.tail = nodeA.key;
+                    }
+                    if (nodeB.prev === undefined) {
+                        this.head = nodeB.key;
+                    }
+                    if (nodeB.next === undefined) {
+                        this.tail = nodeB.key;
+                    }
+                }
+                return true;
+            } else return false;
+        }
+    }
+
     * entries(): IterableIterator<[K, V]> {
         let currentNode = this.head !== undefined ? this.nodes.get(this.head) : undefined;
         while (currentNode) {
