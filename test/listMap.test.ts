@@ -547,5 +547,26 @@ describe("ListMap", () => {
         expect(map.get(4)).toBe('test4');
         map.ensure(4, () => 'test5');
         expect(map.get(4)).toBe('test4');
-    })
-})
+    });
+
+    it('should sort a large list', () => {
+        const map = new ListMap<number, number>();
+        for (let i = 1; i <= 100_000; i++) {
+            map.set(i, getRandomInt(0, 100000));
+        }
+        map.sortByValue();
+        const array = map.toArray();
+        expect(array.length).toBe(100_000);
+
+        for (let i = 0; i < 100_000 - 1; i++) {
+            expect(array[i][1]).toBeLessThanOrEqual(array[i + 1][1]);
+        }
+
+    });
+});
+
+function getRandomInt(min: number, max: number) {
+    min = Math.ceil(min);
+    max = Math.floor(max);
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}

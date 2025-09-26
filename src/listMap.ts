@@ -1,3 +1,4 @@
+
 function mapIterator<T, U>(inner: Iterator<T>, f: (t: T) => U): IterableIterator<U> {
     return {
         next(): IteratorResult<U> {
@@ -367,46 +368,52 @@ export class ListMap<K, V> implements Iterable<[K, V]> {
             let newTail: ListMapNode<K, V> | undefined = undefined;
             while (cursor) {
                 let a: ListMapNode<K, V> | undefined = cursor;
-                let [b, aTaken] = this.advance(a, width);
-                let [nextStart, bTaken] = this.advance(b, width);
+                let aCount = 0;
+                let aEnd: ListMapNode<K, V> | undefined = a;
+                while (aEnd && aCount < width) {
+                    aEnd = aEnd.next !== undefined ? this.nodes.get(aEnd.next) : undefined;
+                    aCount++;
+                }
+                let b = aEnd;
+                let bCount = 0;
+                let bEnd: ListMapNode<K, V> | undefined = b;
+                while (bEnd && bCount < width) {
+                    bEnd = bEnd.next !== undefined ? this.nodes.get(bEnd.next) : undefined;
+                    bCount++;
+                }
 
-                let aLeft = aTaken, bLeft = bTaken;
+                let aLeft = aCount;
+                let bLeft = bCount;
 
                 while (aLeft > 0 && bLeft > 0) {
-                    const pickA: boolean = compare([a?.key!, a?.value!], [b?.key!, b?.value!]) <= 0;
-                    const node: ListMapNode<K, V> = pickA ? a! : b!;
-
-                    const oldNext = node.next ? this.nodes.get(node.next) : undefined;
-
-                    [newHead, newTail] = this.appendToNewChain(node, newHead, newTail);
-
+                    const pickA = compare([a!.key, a!.value], [b!.key, b!.value]) <= 0;
+                    const node = pickA ? a : b
                     if (pickA) {
-                        a = oldNext;
+                        a = a!.next !== undefined ? this.nodes.get(a!.next) : undefined;
                         aLeft--;
                     } else {
-                        b = oldNext;
+                        b = b!.next !== undefined ? this.nodes.get(b!.next) : undefined;
                         bLeft--;
                     }
+
+                    [newHead, newTail] = this.appendToNewChain(node!, newHead, newTail);
                 }
 
                 while (aLeft > 0) {
-                    const n = a;
-                    const nxt = n?.next ? this.nodes.get(n.next) : undefined;
-                    [newHead, newTail] = this.appendToNewChain(n!, newHead, newTail);
-                    a = nxt;
+                    const node = a;
+                    a = a!.next !== undefined ? this.nodes.get(a!.next) : undefined;
                     aLeft--;
-                    a = nxt;
-                    aLeft--;
-                }
-                while (bLeft > 0) {
-                    const n = b;
-                    const nxt = n?.next ? this.nodes.get(n.next) : undefined;
-                    [newHead, newTail] = this.appendToNewChain(n!, newHead, newTail);
-                    b = nxt;
-                    bLeft--;
+                    [newHead, newTail] = this.appendToNewChain(node!, newHead, newTail);
                 }
 
-                cursor = nextStart;
+                while (bLeft > 0) {
+                    const node = b;
+                    b = b!.next !== undefined ? this.nodes.get(b!.next) : undefined;
+                    bLeft--;
+                    [newHead, newTail] = this.appendToNewChain(node!, newHead, newTail);
+                }
+
+                cursor = bEnd;
             }
             this.head = newHead?.key;
             this.tail = newTail?.key;
@@ -433,18 +440,6 @@ export class ListMap<K, V> implements Iterable<[K, V]> {
             }
         };
         this.sort(cmp);
-    }
-
-    private advance(node: ListMapNode<K, V> | undefined, steps: number): [ListMapNode<K, V> | undefined, number] {
-        let currentNode: ListMapNode<K, V> | undefined = node;
-        let stepsTaken = 0;
-
-        while (stepsTaken < steps && currentNode) {
-            currentNode = currentNode.next !== undefined ? this.nodes.get(currentNode.next) : undefined;
-            stepsTaken++;
-        }
-
-        return [currentNode, stepsTaken];
     }
 
     private appendToNewChain(node: ListMapNode<K, V>, currentHead: ListMapNode<K, V> | undefined,
