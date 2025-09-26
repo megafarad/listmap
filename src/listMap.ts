@@ -342,6 +342,107 @@ export class ListMap<K, V> implements Iterable<[K, V]> {
         }
     }
 
+    public sort(compare: (a: [K, V], b: [K, V]) => number) {
+        const n = this.size();
+        for (let width = 1; width < n; width *= 2) {
+            let cursor = this.head !== undefined ? this.nodes.get(this.head) : undefined;
+            let newHead: ListMapNode<K, V> | undefined = undefined;
+            let newTail: ListMapNode<K, V> | undefined = undefined;
+            while (cursor) {
+                let a: ListMapNode<K, V> | undefined = cursor;
+                let [b, aTaken] = this.advance(a, width);
+                let [nextStart, bTaken] = this.advance(b, width);
+
+                let aLeft = aTaken, bLeft = bTaken;
+
+                while (aLeft > 0 && bLeft > 0) {
+                    const pickA: boolean = compare([a?.key!, a?.value!], [b?.key!, b?.value!]) <= 0;
+                    const node: ListMapNode<K, V> = pickA ? a! : b!;
+
+                    const oldNext = node.next ? this.nodes.get(node.next) : undefined;
+
+                    [newHead, newTail] = this.appendToNewChain(node, newHead, newTail);
+
+                    if (pickA) { a = oldNext; aLeft--; }
+                    else { b = oldNext; bLeft--; }
+                }
+
+                while (aLeft > 0) {
+                    const n = a;
+                    const nxt = n?.next ? this.nodes.get(n.next) : undefined;
+                    [newHead, newTail] = this.appendToNewChain(n!, newHead, newTail);
+                    a = nxt;
+                    aLeft--;
+                    a = nxt;
+                    aLeft--;
+                }
+                while (bLeft > 0) {
+                    const n = b;
+                    const nxt = n?.next ? this.nodes.get(n.next) : undefined;
+                    [newHead, newTail] = this.appendToNewChain(n!, newHead, newTail);
+                    b = nxt;
+                    bLeft--;
+                }
+
+                cursor = nextStart;
+            }
+            this.head = newHead?.key;
+            this.tail = newTail?.key;
+        }
+    }
+
+    public sortByValue(compare?: (a: V, b: V) => number) {
+        const cmp = (a: [K, V], b: [K, V]) => {
+            if (compare) {
+                return compare(a[1], b[1]);
+            } else {
+                return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0;
+            }
+        };
+        this.sort(cmp);
+    }
+
+    public sortByKey(compare?: (a: K, b: K) => number) {
+        const cmp = (a: [K, V], b: [K, V]) => {
+            if (compare) {
+                return compare(a[0], b[0]);
+            } else {
+                return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+            }
+        };
+        this.sort(cmp);
+    }
+
+    private advance(node: ListMapNode<K, V> | undefined, steps: number): [ListMapNode<K, V> | undefined, number] {
+        let currentNode: ListMapNode<K, V> | undefined = node;
+        let stepsTaken = 0;
+
+        while (stepsTaken < steps && currentNode) {
+            currentNode = currentNode.next !== undefined ? this.nodes.get(currentNode.next) : undefined;
+            stepsTaken++;
+        }
+
+        return [currentNode, stepsTaken];
+    }
+
+    private appendToNewChain(node: ListMapNode<K, V>, currentHead: ListMapNode<K, V> | undefined,
+                             currentTail: ListMapNode<K, V> | undefined): [ListMapNode<K, V>, ListMapNode<K, V>] {
+        node.prev = currentTail?.key;
+        node.next = undefined;
+
+        if (currentTail) {
+            currentTail.next = node.key;
+            this.nodes.set(currentTail.key, currentTail);
+        }
+
+        this.nodes.set(node.key, node);
+
+        const newHead = currentHead || node;
+        return [newHead, node];
+    }
+
+
+
     * entries(): IterableIterator<[K, V]> {
         let currentNode = this.head !== undefined ? this.nodes.get(this.head) : undefined;
         while (currentNode) {

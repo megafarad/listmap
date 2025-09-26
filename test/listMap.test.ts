@@ -304,6 +304,61 @@ describe("ListMap", () => {
         expect(array).toEqual(['test', 'test2', 'test3']);
     });
 
+    it('should sort the map', () => {
+        const map = new ListMap([[3, 'test3'], [1, 'test'], [2, 'test2']]);
+        map.sort((a, b) => a[0] - b[0]);
+        const array = map.toArray();
+        expect(array.length).toBe(3);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+    });
+
+    it('should sort the map by keys', () => {
+        const map = new ListMap([[3, 'test3'], [1, 'test1'], [2, 'test2']]);
+        map.sortByKey();
+        const array = map.toArray();
+        expect(array.length).toBe(3);
+        expect(array[0]).toStrictEqual([1, 'test1']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+    });
+
+    it('should sort the map by values', () => {
+        const map = new ListMap([[3, 'test3'], [1, 'test1'], [2, 'test2']]);
+        map.sortByValue();
+        const array = map.toArray();
+        expect(array.length).toBe(3);
+        expect(array[0]).toStrictEqual([1, 'test1']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+    });
+
+    it('should sort an empty list', () => {
+        const map = new ListMap<number, string>();
+        map.sort((a, b) => a[0] - b[0]);
+        const array = map.toArray();
+        expect(array.length).toBe(0);
+        expect(array).toEqual([]);
+    });
+
+    it('should sort a list with a single element', () => {
+        const map = new ListMap([[1, 'test']]);
+        map.sort((a, b) => a[0] - b[0]);
+        const array = map.toArray();
+        expect(array.length).toBe(1);
+        expect(array[0]).toStrictEqual([1, 'test']);
+    });
+
+    it('should sort a list with two elements', () => {
+        const map = new ListMap([[2, 'test2'], [1, 'test']]);
+        map.sort((a, b) => a[0] - b[0]);
+        const array = map.toArray();
+        expect(array.length).toBe(2);
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+    });
+
     it('should process forEach with thisArg', () => {
         const map = new ListMap([[1, 10], [2, 20], [3, 30]]);
         const ctx = {sum: 0};
