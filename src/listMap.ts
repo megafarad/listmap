@@ -148,6 +148,23 @@ export class ListMap<K, V> implements Iterable<[K, V]> {
         } else return undefined;
     }
 
+    public indexOfKey(key: K): number {
+        let currentNode = this.head !== undefined ? this.nodes.get(this.head) : undefined;
+        let index = 0;
+        while (currentNode) {
+            if (currentNode.key === key) {
+                return index;
+            }
+            currentNode = currentNode.next !== undefined ? this.nodes.get(currentNode.next) : undefined;
+            index++;
+        }
+        return -1;
+    }
+
+    public nthKey(index: number): K | undefined {
+        return this.at(index)?.[0];
+    }
+
     public pop(): [K, V] | undefined {
         const tailNode = this.tail !== undefined ? this.nodes.get(this.tail) : undefined;
         if (tailNode) {
@@ -363,8 +380,13 @@ export class ListMap<K, V> implements Iterable<[K, V]> {
 
                     [newHead, newTail] = this.appendToNewChain(node, newHead, newTail);
 
-                    if (pickA) { a = oldNext; aLeft--; }
-                    else { b = oldNext; bLeft--; }
+                    if (pickA) {
+                        a = oldNext;
+                        aLeft--;
+                    } else {
+                        b = oldNext;
+                        bLeft--;
+                    }
                 }
 
                 while (aLeft > 0) {
@@ -442,7 +464,6 @@ export class ListMap<K, V> implements Iterable<[K, V]> {
     }
 
 
-
     * entries(): IterableIterator<[K, V]> {
         let currentNode = this.head !== undefined ? this.nodes.get(this.head) : undefined;
         while (currentNode) {
@@ -487,4 +508,97 @@ export class ListMap<K, V> implements Iterable<[K, V]> {
         return array;
     }
 
+    public mapValues<U>(f: (v: V, k: K, m: this) => U): ListMap<K, U> {
+        const newMap = new ListMap<K, U>();
+        for (const [k, v] of this.entries()) {
+            newMap.set(k, f(v, k, this));
+        }
+        return newMap;
+    }
+
+    public filter(f: (v: V, k: K, i: number) => boolean): ListMap<K, V> {
+        const newMap = new ListMap<K, V>();
+        let i = 0;
+        for (const [k, v] of this.entries()) {
+            if (f(v, k, i++)) {
+                newMap.set(k, v);
+            }
+        }
+        return newMap;
+    }
+
+    public reduce<U>(f: (acc: U, v: V, k: K, i: number) => U, initialValue: U): U {
+        let acc = initialValue;
+        let i = 0;
+        for (const [k, v] of this.entries()) {
+            acc = f(acc, v, k, i++);
+        }
+        return acc;
+    }
+
+    public concat(other: Iterable<[K, V]>, {moveExisting = false} = {}): ListMap<K, V> {
+        const newMap = new ListMap<K, V>();
+        for (const [k, v] of this.entries()) {
+            newMap.set(k, v);
+        }
+        for (const [k, v] of other) {
+            if (moveExisting) {
+                newMap.push(k, v);
+            } else {
+                newMap.set(k, v);
+            }
+        }
+        return newMap;
+    }
+
+    public clone(): ListMap<K, V> {
+        const newMap = new ListMap<K, V>();
+        for (const [k, v] of this.entries()) {
+            newMap.set(k, v);
+        }
+        return newMap;
+    }
+
+    public equals(other: Iterable<[K, V]>, valueEq?: (a: V, b: V) => boolean): boolean {
+        let otherSize = 0;
+        for (const [k, v] of other) {
+            const valueComparison = valueEq ?? ((a, b) => a === b);
+            if (!this.has(k) || !valueComparison(this.get(k)!, v)) {
+                return false;
+            }
+            otherSize++;
+        }
+        return this.size() === otherSize;
+    }
+
+    public setAll(entries: Iterable<[K, V]>): this {
+        for (const [k, v] of entries) {
+            this.set(k, v);
+        }
+        return this;
+    }
+
+    public deleteAll(keys: Iterable<K>): number {
+        let deleted = 0;
+        for (const k of keys) {
+            if (this.delete(k)) {
+                deleted++;
+            }
+        }
+        return deleted;
+    }
+
+    public update(key: K, f: (v: V) => V): this {
+        if (this.has(key)) {
+            this.set(key, f(this.get(key)!));
+        }
+        return this;
+    }
+
+    public ensure(key: K, init: () => V): V {
+        if (!this.has(key)) {
+            this.set(key, init());
+        }
+        return this.get(key)!;
+    }
 }

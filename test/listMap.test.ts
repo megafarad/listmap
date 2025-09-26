@@ -126,6 +126,21 @@ describe("ListMap", () => {
         expect(value).toBe('test2');
     });
 
+    it('should get the index of a key', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        expect(map.indexOfKey(3)).toBe(2);
+    });
+
+    it('should return -1 if the key is not in the map', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        expect(map.indexOfKey(4)).toBe(-1);
+    });
+
+    it('should return the nth key', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        expect(map.nthKey(1)).toBe(2);
+    });
+
     it('should get an entry at a negative index', () => {
         const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
         const [key, value] = map.at(-1)!;
@@ -395,4 +410,142 @@ describe("ListMap", () => {
             }
         ]);
     });
+
+    it('should map values', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const newMap = map.mapValues(v => v.toUpperCase());
+        expect(newMap.size()).toBe(3);
+        expect(newMap.get(1)).toBe('TEST');
+        expect(newMap.get(2)).toBe('TEST2');
+        expect(newMap.get(3)).toBe('TEST3');
+    });
+
+    it('should filter entries', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const newMap = map.filter((_, k) => k >= 2);
+        expect(newMap.size()).toBe(2);
+        expect(newMap.get(2)).toBe('test2');
+        expect(newMap.get(3)).toBe('test3');
+    });
+
+    it('should reduce a list', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const sum = map.reduce((acc, v) => acc + v.length, 0);
+        expect(sum).toBe(14);
+    });
+
+    it('should concatenate two lists', () => {
+        const map1 = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const map2 = new ListMap([[4, 'test4'], [5, 'test5'], [6, 'test6']]);
+        const map3 = map1.concat(map2);
+        expect(map3.size()).toBe(6);
+        expect(map3.get(1)).toBe('test');
+        expect(map3.get(2)).toBe('test2');
+        expect(map3.get(3)).toBe('test3');
+        expect(map3.get(4)).toBe('test4');
+        expect(map3.get(5)).toBe('test5');
+        expect(map3.get(6)).toBe('test6');
+    });
+
+    it('should concatenate two lists with the same key', () => {
+        const map1 = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3'], [4, 'test4'], [5, 'test5'], [6, 'test6']]);
+        const map2 = new ListMap([[1, 'test7'], [2, 'test8'], [3, 'test9']]);
+        const moved = map1.concat(map2, {moveExisting: true});
+        expect(moved.size()).toBe(6);
+        const movedArray = moved.toArray();
+        expect(movedArray[0]).toStrictEqual([4, 'test4']);
+        expect(movedArray[1]).toStrictEqual([5, 'test5']);
+        expect(movedArray[2]).toStrictEqual([6, 'test6']);
+        expect(movedArray[3]).toStrictEqual([1, 'test7']);
+        expect(movedArray[4]).toStrictEqual([2, 'test8']);
+        expect(movedArray[5]).toStrictEqual([3, 'test9']);
+
+        const notMoved = map1.concat(map2, {moveExisting: false});
+        expect(notMoved.size()).toBe(6);
+        const notMovedArray = notMoved.toArray();
+        expect(notMovedArray[0]).toStrictEqual([1, 'test7']);
+        expect(notMovedArray[1]).toStrictEqual([2, 'test8']);
+        expect(notMovedArray[2]).toStrictEqual([3, 'test9']);
+        expect(notMovedArray[3]).toStrictEqual([4, 'test4']);
+        expect(notMovedArray[4]).toStrictEqual([5, 'test5']);
+        expect(notMovedArray[5]).toStrictEqual([6, 'test6']);
+    });
+
+    it('should clone a list', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const clone = map.clone();
+        expect(clone.size()).toBe(3);
+        expect(map.toArray()).toStrictEqual(clone.toArray());
+    });
+
+    it('should report a two of the same lists as equal', () => {
+        const map1 = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const map2 = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        expect(map1.equals(map2)).toBe(true);
+    });
+
+    it('should report two lists with different keys as unequal', () => {
+        const map1 = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const map2 = new ListMap([[1, 'test'], [2, 'test2'], [4, 'test4']]);
+        expect(map1.equals(map2)).toBe(false);
+    });
+
+    it('should report two lists with different values as unequal', () => {
+        const map1 = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const map2 = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test4']]);
+        expect(map1.equals(map2)).toBe(false);
+    });
+
+    it('should report two lists with different lengths as unequal', () => {
+        const map1 = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        const map2 = new ListMap([[1, 'test'], [2, 'test2']]);
+        expect(map1.equals(map2)).toBe(false);
+    });
+
+    it('should set all entries', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        map.setAll([[4, 'test4'], [5, 'test5'], [6, 'test6']]);
+        expect(map.size()).toBe(6);
+        const array = map.toArray();
+        expect(array[0]).toStrictEqual([1, 'test']);
+        expect(array[1]).toStrictEqual([2, 'test2']);
+        expect(array[2]).toStrictEqual([3, 'test3']);
+        expect(array[3]).toStrictEqual([4, 'test4']);
+        expect(array[4]).toStrictEqual([5, 'test5']);
+        expect(array[5]).toStrictEqual([6, 'test6']);
+
+        map.setAll([[1, 'test7'], [2, 'test8'], [3, 'test9']]);
+        expect(map.size()).toBe(6);
+        const array2 = map.toArray();
+        expect(array2[0]).toStrictEqual([1, 'test7']);
+        expect(array2[1]).toStrictEqual([2, 'test8']);
+        expect(array2[2]).toStrictEqual([3, 'test9']);
+        expect(array2[3]).toStrictEqual([4, 'test4']);
+        expect(array2[4]).toStrictEqual([5, 'test5']);
+        expect(array2[5]).toStrictEqual([6, 'test6']);
+    });
+
+    it('should delete all keys', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3'], [4, 'test4'], [5, 'test5'], [6, 'test6'] ]);
+        expect(map.deleteAll([1, 2, 3])).toBe(3);
+        expect(map.size()).toBe(3);
+        const array = map.toArray();
+        expect(array[0]).toStrictEqual([4, 'test4']);
+        expect(array[1]).toStrictEqual([5, 'test5']);
+        expect(array[2]).toStrictEqual([6, 'test6']);
+    });
+
+    it('should update a value', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        map.update(1, (v) => v.toUpperCase());
+        expect(map.get(1)).toBe('TEST');
+    });
+
+    it('should ensure a value for a key is set IF it does not exist', () => {
+        const map = new ListMap([[1, 'test'], [2, 'test2'], [3, 'test3']]);
+        map.ensure(4, () => 'test4');
+        expect(map.get(4)).toBe('test4');
+        map.ensure(4, () => 'test5');
+        expect(map.get(4)).toBe('test4');
+    })
 })
